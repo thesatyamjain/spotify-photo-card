@@ -1127,13 +1127,17 @@
 
     async function exportPng() {
       if (document.fonts?.ready) await document.fonts.ready;
-      const W = state.width;
-      const H = state.height;
+      // Supersample up to 2x (capped at 4500px) for print-sharp typography, photo, and scannable bars.
+      const mult = Math.max(1, Math.min(2, 4500 / Math.max(state.width, state.height)));
+      const W = Math.round(state.width * mult);
+      const H = Math.round(state.height * mult);
       const scale = W / 1080;
       const canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
 
       const fg = state.isLightCard ? '#121212' : '#ffffff';
       const muted = state.isLightCard ? '#52525b' : '#b3b3b3';
