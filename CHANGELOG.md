@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.1] - 2026-12-24
+### Added
+- Touch and pointer drag directly on the card photo to pan/reposition it, synced with the Horizontal/Vertical sliders and PNG export.
+
 ## [0.3.0] - 2026-12-24
 ### Added
 - Cloudflare Workers deployment support (`wrangler.jsonc`, `src/worker.js`, and `test_worker.mjs`) serving `./public` static assets and `/api/spotify` for GitHub-to-Cloudflare auto-deployments.
