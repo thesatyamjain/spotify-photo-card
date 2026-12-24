@@ -178,7 +178,46 @@
     .status { min-height: 18px; font-size: 13px; color: var(--muted); }
     .status.error { color: #ff6b6b; }
 
-    input[type="range"] { width: 100%; height: 28px; accent-color: var(--accent); }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 40px;
+      margin: 0;
+      padding: 0 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 9px),
+        linear-gradient(90deg, #0a0a0c 0%, #17171b 50%, #0a0a0c 100%);
+      background-size: 100% 14px, 100% 100%;
+      background-position: center center, 0 0;
+      background-repeat: no-repeat;
+      cursor: ew-resize;
+      accent-color: var(--accent);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 30px;
+      border-radius: 4px;
+      background: var(--accent);
+      border: 2px solid #08120b;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+      cursor: ew-resize;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 30px;
+      border-radius: 4px;
+      background: var(--accent);
+      border: 2px solid #08120b;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+      cursor: ew-resize;
+    }
 
     .mini-label {
       font-size: 11px;
@@ -873,6 +912,17 @@
     els.zoomInput.addEventListener('input', () => { applyPhotoTransform(); saveState(); });
     els.panXInput.addEventListener('input', () => { applyPhotoTransform(); saveState(); });
     els.panYInput.addEventListener('input', () => { applyPhotoTransform(); saveState(); });
+    [
+      [els.zoomInput, '1'],
+      [els.panXInput, '0'],
+      [els.panYInput, '0']
+    ].forEach(([inp, defVal]) => {
+      inp.addEventListener('dblclick', () => {
+        inp.value = defVal;
+        applyPhotoTransform();
+        saveState();
+      });
+    });
     els.dimensionInput.addEventListener('change', () => {
       if (els.dimensionInput.value === 'custom') return;
       const [w, h, unit] = els.dimensionInput.value.split(',');
