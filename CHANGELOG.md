@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.2] - 2026-12-24
+### Fixed
+- Fixed PNG export vertical spacing and stripped the scannable SVG's opaque background `<rect>` so it no longer clips the bottom of the Play/Pause circle.
+
 ## [0.3.1] - 2026-12-24
 ### Added
 - Touch and pointer drag directly on the card photo to pan/reposition it, synced with the Horizontal/Vertical sliders and PNG export.
