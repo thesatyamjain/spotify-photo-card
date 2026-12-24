@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.6] - 2026-12-24
+### Removed
+- Removed redundant Track Title and Artist input fields from the adjustment panel since both are auto-fetched from the Spotify link.
+
 ## [0.3.5] - 2026-12-24
 ### Changed
 - Doubled PNG export resolution (up to 2x supersampling, capped at 4500px) and enabled `imageSmoothingQuality = 'high'` for sharper print output.
