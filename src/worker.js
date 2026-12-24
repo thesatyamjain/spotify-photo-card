@@ -129,7 +129,7 @@ function jsonResponse(payload, status = 200) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const reqUrl = new URL(request.url);
 
     if (request.method === 'GET' && reqUrl.pathname === '/api/spotify') {
@@ -169,6 +169,9 @@ export default {
       }
     }
 
+    if (env?.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
     return new Response('Not found', { status: 404 });
   }
 };
