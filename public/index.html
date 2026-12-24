@@ -221,6 +221,15 @@
       cursor: pointer;
     }
 
+    .photo-box.has-photo {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .photo-box.has-photo:active {
+      cursor: grabbing;
+    }
+
     .photo-box img {
       width: 100%;
       height: 100%;
@@ -822,7 +831,40 @@
       els.playIcon.style.display = state.isPaused ? 'none' : 'block';
     });
 
-    els.photoBox.addEventListener('click', () => els.photoInput.click());
+    let dragState = null;
+
+    els.photoBox.addEventListener('click', () => {
+      if (!state.photoImg) els.photoInput.click();
+    });
+
+    els.photoBox.addEventListener('pointerdown', (e) => {
+      if (!state.photoImg) return;
+      e.preventDefault();
+      els.photoBox.setPointerCapture(e.pointerId);
+      dragState = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        basePanX: state.panX,
+        basePanY: state.panY
+      };
+    });
+
+    els.photoBox.addEventListener('pointermove', (e) => {
+      if (!dragState || e.pointerId !== dragState.id) return;
+      const rect = els.photoBox.getBoundingClientRect();
+      const dxPct = ((e.clientX - dragState.startX) / rect.width) * 100;
+      const dyPct = ((e.clientY - dragState.startY) / rect.height) * 100;
+      els.panXInput.value = String(Math.max(-50, Math.min(50, Math.round(dragState.basePanX + dxPct))));
+      els.panYInput.value = String(Math.max(-50, Math.min(50, Math.round(dragState.basePanY + dyPct))));
+      applyPhotoTransform();
+    });
+
+    const endDrag = (e) => {
+      if (dragState && e.pointerId === dragState.id) dragState = null;
+    };
+    els.photoBox.addEventListener('pointerup', endDrag);
+    els.photoBox.addEventListener('pointercancel', endDrag);
 
     els.photoInput.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
@@ -833,6 +875,7 @@
         const img = new Image();
         img.onload = () => {
           state.photoImg = img;
+          els.photoBox.classList.add('has-photo');
           els.photoBox.innerHTML = '';
           els.photoBox.appendChild(img);
           applyPhotoTransform();
