@@ -665,6 +665,7 @@
 
     const state = {
       photoImg: null,
+      photoDataUrl: '',
       durationSec: 287,
       scannableSvg: '',
       isPaused: true,
@@ -676,6 +677,94 @@
       panX: 0,
       panY: 0
     };
+
+    const STORAGE_KEY = 'spotifyPhotoCard:v1';
+
+    function saveState() {
+      const payload = {
+        spotifyUrl: els.spotifyUrl.value,
+        title: els.titleInput.value,
+        artist: els.artistInput.value,
+        durationSec: state.durationSec,
+        scannableSvg: state.scannableSvg,
+        isPaused: state.isPaused,
+        cardColor: state.cardColor,
+        preset: els.dimensionInput.value,
+        width: els.widthInput.value,
+        height: els.heightInput.value,
+        unit: els.unitInput.value,
+        progress: els.progressInput.value,
+        zoom: els.zoomInput.value,
+        panX: els.panXInput.value,
+        panY: els.panYInput.value,
+        photoDataUrl: state.photoDataUrl
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // Retry without photoDataUrl if image exceeds ~5MB localStorage quota.
+        try {
+          payload.photoDataUrl = '';
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch {}
+      }
+    }
+
+    function restoreState() {
+      let saved;
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      } catch {
+        return;
+      }
+      if (!saved || typeof saved !== 'object') return;
+
+      if (typeof saved.spotifyUrl === 'string') els.spotifyUrl.value = saved.spotifyUrl;
+      if (typeof saved.title === 'string') {
+        els.titleInput.value = saved.title;
+        els.cardTitle.textContent = saved.title || 'Untitled';
+      }
+      if (typeof saved.artist === 'string') {
+        els.artistInput.value = saved.artist;
+        els.cardArtist.textContent = saved.artist || 'Spotify';
+      }
+      if (Number(saved.durationSec) > 0) state.durationSec = Number(saved.durationSec);
+      if (typeof saved.scannableSvg === 'string' && saved.scannableSvg) {
+        state.scannableSvg = saved.scannableSvg;
+        els.scannableSlot.innerHTML = saved.scannableSvg;
+      }
+      if (typeof saved.isPaused === 'boolean') {
+        state.isPaused = saved.isPaused;
+        els.pauseIcon.style.display = state.isPaused ? 'block' : 'none';
+        els.playIcon.style.display = state.isPaused ? 'none' : 'block';
+      }
+      if (typeof saved.cardColor === 'string') applyCardTheme(saved.cardColor);
+      if (typeof saved.preset === 'string') els.dimensionInput.value = saved.preset;
+      if (saved.width) els.widthInput.value = saved.width;
+      if (saved.height) els.heightInput.value = saved.height;
+      if (typeof saved.unit === 'string') {
+        els.unitInput.value = saved.unit;
+        state.lastUnit = saved.unit;
+      }
+      if (saved.progress !== undefined) els.progressInput.value = saved.progress;
+      if (saved.zoom !== undefined) els.zoomInput.value = saved.zoom;
+      if (saved.panX !== undefined) els.panXInput.value = saved.panX;
+      if (saved.panY !== undefined) els.panYInput.value = saved.panY;
+
+      if (typeof saved.photoDataUrl === 'string' && saved.photoDataUrl.startsWith('data:image/')) {
+        const img = new Image();
+        img.onload = () => {
+          state.photoImg = img;
+          state.photoDataUrl = saved.photoDataUrl;
+          els.photoBox.classList.add('has-photo');
+          els.photoBox.innerHTML = '';
+          els.photoBox.appendChild(img);
+          els.photoLabel.textContent = 'Restored last photo';
+          applyPhotoTransform();
+        };
+        img.src = saved.photoDataUrl;
+      }
+    }
 
     function formatTime(totalSeconds) {
       const sec = Math.max(0, Math.floor(totalSeconds));
@@ -781,9 +870,9 @@
       els.progressReadout.textContent = `${curStr} / ${totStr}`;
     }
 
-    els.zoomInput.addEventListener('input', applyPhotoTransform);
-    els.panXInput.addEventListener('input', applyPhotoTransform);
-    els.panYInput.addEventListener('input', applyPhotoTransform);
+    els.zoomInput.addEventListener('input', () => { applyPhotoTransform(); saveState(); });
+    els.panXInput.addEventListener('input', () => { applyPhotoTransform(); saveState(); });
+    els.panYInput.addEventListener('input', () => { applyPhotoTransform(); saveState(); });
     els.dimensionInput.addEventListener('change', () => {
       if (els.dimensionInput.value === 'custom') return;
       const [w, h, unit] = els.dimensionInput.value.split(',');
@@ -792,11 +881,13 @@
       els.unitInput.value = unit;
       state.lastUnit = unit;
       applyDimensions();
+      saveState();
     });
     [els.widthInput, els.heightInput].forEach((inp) => {
       inp.addEventListener('input', () => {
         els.dimensionInput.value = 'custom';
         applyDimensions();
+        saveState();
       });
     });
     els.unitInput.addEventListener('change', () => {
@@ -809,26 +900,30 @@
       state.lastUnit = newUnit;
       els.dimensionInput.value = 'custom';
       applyDimensions();
+      saveState();
     });
 
-    els.cardColorInput.addEventListener('input', (e) => applyCardTheme(e.target.value));
+    els.cardColorInput.addEventListener('input', (e) => { applyCardTheme(e.target.value); saveState(); });
     els.cardColorHex.addEventListener('input', (e) => {
       const val = e.target.value.trim();
-      if (/^#[0-9a-fA-F]{6}$/.test(val)) applyCardTheme(val);
+      if (/^#[0-9a-fA-F]{6}$/.test(val)) { applyCardTheme(val); saveState(); }
     });
 
     els.titleInput.addEventListener('input', () => {
       els.cardTitle.textContent = els.titleInput.value || 'Untitled';
+      saveState();
     });
     els.artistInput.addEventListener('input', () => {
       els.cardArtist.textContent = els.artistInput.value || 'Spotify';
+      saveState();
     });
-    els.progressInput.addEventListener('input', updatePlayback);
+    els.progressInput.addEventListener('input', () => { updatePlayback(); saveState(); });
 
     els.playToggleBtn.addEventListener('click', () => {
       state.isPaused = !state.isPaused;
       els.pauseIcon.style.display = state.isPaused ? 'block' : 'none';
       els.playIcon.style.display = state.isPaused ? 'none' : 'block';
+      saveState();
     });
 
     let dragState = null;
@@ -861,7 +956,10 @@
     });
 
     const endDrag = (e) => {
-      if (dragState && e.pointerId === dragState.id) dragState = null;
+      if (dragState && e.pointerId === dragState.id) {
+        dragState = null;
+        saveState();
+      }
     };
     els.photoBox.addEventListener('pointerup', endDrag);
     els.photoBox.addEventListener('pointercancel', endDrag);
@@ -875,10 +973,12 @@
         const img = new Image();
         img.onload = () => {
           state.photoImg = img;
+          state.photoDataUrl = reader.result;
           els.photoBox.classList.add('has-photo');
           els.photoBox.innerHTML = '';
           els.photoBox.appendChild(img);
           applyPhotoTransform();
+          saveState();
         };
         img.src = reader.result;
       };
@@ -917,6 +1017,7 @@
         state.scannableSvg = data.scannableSvg;
         els.scannableSlot.innerHTML = data.scannableSvg;
         els.status.textContent = `Loaded ${data.type}: ${data.title}`;
+        saveState();
       } catch (err) {
         els.status.textContent = err.message;
         els.status.className = 'status error';
@@ -1176,6 +1277,7 @@
     }
 
     els.downloadBtn.addEventListener('click', exportPng);
+    restoreState();
     applyDimensions();
     updatePlayback();
   </script>
