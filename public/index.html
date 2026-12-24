@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotify Photo Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --panel: #141416;
+      --border: #26262a;
+      --card-bg: #121212;
+      --player-bg: rgba(255, 255, 255, 0.05);
+      --card-fg: #ffffff;
+      --card-muted: #b3b3b3;
+      --track-bg: rgba(255, 255, 255, 0.22);
+      --play-fg: #121212;
+      --text: #f5f5f7;
+      --muted: #a8a8b3;
+      --accent: #1db954;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --card-font: "Plus Jakarta Sans", "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: var(--accent); color: #0b0b0c; }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .preview-wrap {
+      order: -1;
+      display: flex;
+      justify-content: center;
+    }
+
+    .controls {
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 58ch;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row input[type="url"] { grid-column: 1 / -1; min-width: 0; }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 44px;
+      background: #0e0e10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="color"] {
+      width: 48px;
+      height: 44px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0e0e10;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    input:focus, select:focus, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .dropzone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 11px 14px;
+      background: #0e0e10;
+      border: 1px dashed #34343a;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .dropzone:hover { border-color: var(--accent); color: var(--text); }
+    .dropzone input { display: none; }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); color: #08120b; }
+    .btn-secondary { background: #232328; color: var(--text); border: 1px solid #323238; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    .actions button { flex: 1; }
+
+    .status { min-height: 18px; font-size: 13px; color: var(--muted); }
+    .status.error { color: #ff6b6b; }
+
+    input[type="range"] { width: 100%; height: 28px; accent-color: var(--accent); }
+
+    .mini-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Printable Spotify Photo Card */
+    .card {
+      width: 100%;
+      max-width: 330px;
+      aspect-ratio: 1080 / 1520;
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 8% 6.5% 5.5%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      font-family: var(--card-font);
+      user-select: none;
+    }
+
+    .photo-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      background: rgba(128, 128, 128, 0.16);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--card-muted);
+      font-size: 13px;
+      text-align: center;
+      position: relative;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+    }
+
+    .player {
+      width: 100%;
+      padding: 8px 0 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .track-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .track-meta { min-width: 0; flex: 1; }
+
+    .track-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--card-fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .track-artist {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.005em;
+      color: var(--card-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 3px;
+    }
+
+    .add-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.8px solid var(--card-fg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--card-fg);
+    }
+
+    .progress-wrap { display: flex; flex-direction: column; gap: 6px; }
+
+    .progress-track {
+      position: relative;
+      height: 3px;
+      background: var(--track-bg);
+      border-radius: 999px;
+    }
+
+    .progress-fill {
+      position: relative;
+      height: 100%;
+      background: var(--card-fg);
+      border-radius: 999px;
+      width: 26%;
+    }
+
+    .progress-dot {
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--card-fg);
+    }
+
+    .times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--card-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .transport {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 0;
+      color: var(--card-fg);
+    }
+
+    .icon-btn {
+      background: none;
+      border: 0;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    .shuffle-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .play-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--card-fg);
+      color: var(--play-fg);
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .scannable-slot {
+      width: 84%;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scannable-slot svg { width: 100%; height: auto; display: block; }
+
+    .scannable-placeholder {
+      font-size: 12px;
+      color: var(--card-muted);
+      border: 1px dashed var(--track-bg);
+      border-radius: 8px;
+      padding: 12px 16px;
+      width: 100%;
+      text-align: center;
+    }
+
+    @media (min-width: 860px) {
+      .app {
+        padding: 28px 20px 48px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+        gap: 36px;
+      }
+      .preview-wrap {
+        order: 0;
+        position: sticky;
+        top: 24px;
+      }
+      .controls { padding: 24px; gap: 16px; }
+      h1 { font-size: 24px; }
+      .row { display: flex; }
+      .row input[type="url"] { flex: 1; }
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .card { max-width: 390px; }
+      .actions {
+        position: static;
+        padding: 4px 0 0;
+        background: transparent;
+        border-top: 0;
+      }
+      input[type="text"],
+      input[type="url"],
+      input[type="number"],
+      select { font-size: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+    }
+
+    @media print {
+      @page { margin: 0; }
+      html, body { background: #ffffff; height: 100%; }
+      .controls { display: none !important; }
+      .app {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 0;
+        margin: 0;
+        max-width: none;
+      }
+      .card {
+        box-shadow: none;
+        border-radius: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="controls" aria-label="Card builder">
+      <div>
+        <h1>Spotify Photo Card</h1>
+        <p class="sub">Upload any photo and paste a Spotify link to generate a frame-ready card with a scannable Spotify code.</p>
+      </div>
+
+      <div>
+        <label for="photoInput">1. Photo</label>
+        <label class="dropzone" for="photoInput">
+          <span id="photoLabel">Choose an image (JPG, PNG, WebP)</span>
+          <span>Browse</span>
+          <input id="photoInput" type="file" accept="image/*" />
+        </label>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <div class="mini-label">Zoom (<span id="zoomReadout">1.0x</span>)</div>
+          <input id="zoomInput" type="range" min="1" max="2.5" step="0.05" value="1" />
+        </div>
+        <div>
+          <div class="mini-label">Horizontal</div>
+          <input id="panXInput" type="range" min="-50" max="50" step="1" value="0" />
+        </div>
+        <div>
+          <div class="mini-label">Vertical</div>
+          <input id="panYInput" type="range" min="-50" max="50" step="1" value="0" />
+        </div>
+      </div>
+
+      <div>
+        <label for="spotifyUrl">2. Spotify Link</label>
+        <div class="row">
+          <input id="spotifyUrl" type="url" placeholder="Paste https://open.spotify.com/track/..." autocomplete="off" />
+          <button id="pasteBtn" class="btn-secondary" type="button">Paste</button>
+          <button id="fetchBtn" class="btn-primary" type="button">Fetch</button>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="dimensionInput">Card Size Preset</label>
+          <select id="dimensionInput">
+            <option value="3.6,5.07,in" selected>Default (3.6 × 5.07 in)</option>
+            <option value="4,6,in">4 × 6 in</option>
+            <option value="5,7,in">5 × 7 in</option>
+            <option value="8,10,in">8 × 10 in</option>
+            <option value="10,15,cm">10 × 15 cm</option>
+            <option value="13,18,cm">13 × 18 cm</option>
+            <option value="4,4,in">Square (4 × 4 in)</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <div>
+          <label for="cardColorInput">Card Color</label>
+          <div class="color-row">
+            <input id="cardColorInput" type="color" value="#121212" aria-label="Card background color" />
+            <input id="cardColorHex" type="text" value="#121212" maxlength="7" aria-label="Card color hex" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="grid-3">
+          <div>
+            <div class="mini-label">Width</div>
+            <input id="widthInput" type="number" min="0.5" step="0.1" value="3.6" />
+          </div>
+          <div>
+            <div class="mini-label">Height</div>
+            <input id="heightInput" type="number" min="0.5" step="0.1" value="5.07" />
+          </div>
+          <div>
+            <div class="mini-label">Unit</div>
+            <select id="unitInput">
+              <option value="in" selected>in</option>
+              <option value="cm">cm</option>
+              <option value="px">px</option>
+            </select>
+          </div>
+        </div>
+        <div id="sizeReadout" class="mini-label" style="margin-top:6px;margin-bottom:0">1080 × 1521 px (300 DPI)</div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="titleInput">Track Title</label>
+          <input id="titleInput" type="text" value="Phir Kabhi (From &quot;M.S.Dhoni..." />
+        </div>
+        <div>
+          <label for="artistInput">Artist</label>
+          <input id="artistInput" type="text" value="Arijit Singh" />
+        </div>
+      </div>
+
+      <div>
+        <label for="progressInput">Playback Position (<span id="progressReadout">1:14 / 4:47</span>)</label>
+        <input id="progressInput" type="range" min="0" max="100" value="26" />
+      </div>
+
+      <div class="actions">
+        <button id="printBtn" class="btn-secondary" type="button">Print Card</button>
+        <button id="downloadBtn" class="btn-primary" type="button">Download PNG</button>
+      </div>
+    </section>
+
+    <section class="preview-wrap" id="previewWrap" aria-label="Card preview">
+      <article id="card" class="card">
+        <div class="photo-box" id="photoBox">
+          <span>Upload a photo</span>
+        </div>
+
+        <div class="player">
+          <div class="track-row">
+            <div class="track-meta">
+              <div class="track-title" id="cardTitle">Phir Kabhi (From "M.S.Dhoni...</div>
+              <div class="track-artist" id="cardArtist">Arijit Singh</div>
+            </div>
+            <div class="add-circle" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M6 1.5V10.5M1.5 6H10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill">
+                <div class="progress-dot"></div>
+              </div>
+            </div>
+            <div class="times">
+              <span id="timeCurrent">1:14</span>
+              <span id="timeTotal">4:47</span>
+            </div>
+          </div>
+
+          <div class="transport">
+            <button class="icon-btn" type="button" aria-label="Shuffle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#1db954">
+                <path d="M13.151.922a.75.75 0 1 0-1.06 1.06L13.109 3H11.16a3.75 3.75 0 0 0-2.873 1.34l-6.173 7.356A2.25 2.25 0 0 1 .39 12.5H0V14h.391a3.75 3.75 0 0 0 2.873-1.34l6.173-7.356a2.25 2.25 0 0 1 1.724-.804h1.947l-1.017 1.018a.75.75 0 0 0 1.06 1.06L15.98 3.75 13.15.922zM.391 3.5H0V2h.391c1.109 0 2.16.49 2.873 1.34L4.89 5.277l-.979 1.167-1.796-2.14A2.25 2.25 0 0 0 .39 3.5z" transform="translate(4 4)"/>
+                <path d="m7.5 10.723.98-1.167.957 1.14a2.25 2.25 0 0 0 1.724.804h1.947l-1.017-1.018a.75.75 0 1 1 1.06-1.06l2.829 2.828-2.829 2.828a.75.75 0 1 1-1.06-1.06L13.109 13H11.16a3.75 3.75 0 0 1-2.873-1.34l-.787-.938z" transform="translate(4 4)"/>
+              </svg>
+              <span class="shuffle-dot"></span>
+            </button>
+
+            <button class="icon-btn" type="button" aria-label="Previous">
+              <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M3.3 1a.7.7 0 0 1 .7.7v5.15l9.95-5.744a.7.7 0 0 1 1.05.606v12.575a.7.7 0 0 1-1.05.607L4 9.149V14.3a.7.7 0 0 1-.7.7H1.7a.7.7 0 0 1-.7-.7V1.7a.7.7 0 0 1 .7-.7h1.6z"/>
+              </svg>
+            </button>
+
+            <button class="icon-btn play-circle" id="playToggleBtn" type="button" aria-label="Play or pause">
+              <svg id="pauseIcon" width="22" height="22" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M2.7 1a.7.7 0 0 0-.7.7v12.6a.7.7 0 0 0 .7.7h2.6a.7.7 0 0 0 .7-.7V1.7a.7.7 0 0 0-.7-.7H2.7zm8 0a.7.7 0 0 0-.7.7v12.6a.7.7 0 0 0 .7.7h2.6a.7.7 0 0 0 .7-.7V1.7a.7.7 0 0 0-.7-.7h-2.6z"/>
+              </svg>
+              <svg id="playIcon" width="22" height="22" viewBox="0 0 16 16" fill="currentColor" style="display:none">
+                <path d="M3 1.713a.7.7 0 0 1 1.05-.607l10.89 6.288a.7.7 0 0 1 0 1.212L4.05 14.894A.7.7 0 0 1 3 14.288V1.713z"/>
+              </svg>
+            </button>
+
+            <button class="icon-btn" type="button" aria-label="Next">
+              <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M12.7 1a.7.7 0 0 0-.7.7v5.15L2.05 1.107A.7.7 0 0 0 1 1.712v12.575a.7.7 0 0 0 1.05.607L12 9.149V14.3a.7.7 0 0 0 .7.7h1.6a.7.7 0 0 0 .7-.7V1.7a.7.7 0 0 0-.7-.7h-1.6z"/>
+              </svg>
+            </button>
+
+            <button class="icon-btn" type="button" aria-label="Sleep timer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 2h4"/>
+                <path d="M12 14l3-3"/>
+                <circle cx="12" cy="14" r="8"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="scannable-slot" id="scannableSlot">
+          <div class="scannable-placeholder">Spotify code appears here after Fetch</div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const els = {
+      previewWrap: document.getElementById('previewWrap'),
+      card: document.getElementById('card'),
+      photoInput: document.getElementById('photoInput'),
+      photoLabel: document.getElementById('photoLabel'),
+      photoBox: document.getElementById('photoBox'),
+      zoomInput: document.getElementById('zoomInput'),
+      zoomReadout: document.getElementById('zoomReadout'),
+      panXInput: document.getElementById('panXInput'),
+      panYInput: document.getElementById('panYInput'),
+      spotifyUrl: document.getElementById('spotifyUrl'),
+      pasteBtn: document.getElementById('pasteBtn'),
+      fetchBtn: document.getElementById('fetchBtn'),
+      status: document.getElementById('status'),
+      dimensionInput: document.getElementById('dimensionInput'),
+      widthInput: document.getElementById('widthInput'),
+      heightInput: document.getElementById('heightInput'),
+      unitInput: document.getElementById('unitInput'),
+      sizeReadout: document.getElementById('sizeReadout'),
+      cardColorInput: document.getElementById('cardColorInput'),
+      cardColorHex: document.getElementById('cardColorHex'),
+      titleInput: document.getElementById('titleInput'),
+      artistInput: document.getElementById('artistInput'),
+      progressInput: document.getElementById('progressInput'),
+      progressReadout: document.getElementById('progressReadout'),
+      cardTitle: document.getElementById('cardTitle'),
+      cardArtist: document.getElementById('cardArtist'),
+      progressFill: document.getElementById('progressFill'),
+      timeCurrent: document.getElementById('timeCurrent'),
+      timeTotal: document.getElementById('timeTotal'),
+      scannableSlot: document.getElementById('scannableSlot'),
+      playToggleBtn: document.getElementById('playToggleBtn'),
+      pauseIcon: document.getElementById('pauseIcon'),
+      playIcon: document.getElementById('playIcon'),
+      printBtn: document.getElementById('printBtn'),
+      downloadBtn: document.getElementById('downloadBtn')
+    };
+
+    const state = {
+      photoImg: null,
+      durationSec: 287,
+      scannableSvg: '',
+      isPaused: true,
+      cardColor: '#121212',
+      isLightCard: false,
+      width: 1080,
+      height: 1520,
+      zoom: 1,
+      panX: 0,
+      panY: 0
+    };
+
+    function formatTime(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function isLightHex(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      const r = (n >> 16) & 255;
+      const g = (n >> 8) & 255;
+      const b = n & 255;
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 155;
+    }
+
+    function applyCardTheme(hex) {
+      if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+      state.cardColor = hex.toLowerCase();
+      state.isLightCard = isLightHex(state.cardColor);
+      els.cardColorInput.value = state.cardColor;
+      els.cardColorHex.value = state.cardColor;
+
+      const root = document.documentElement.style;
+      root.setProperty('--card-bg', state.cardColor);
+      root.setProperty('--card-fg', state.isLightCard ? '#121212' : '#ffffff');
+      root.setProperty('--card-muted', state.isLightCard ? '#52525b' : '#b3b3b3');
+      root.setProperty('--player-bg', state.isLightCard ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.05)');
+      root.setProperty('--track-bg', state.isLightCard ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.22)');
+      root.setProperty('--play-fg', state.isLightCard ? '#ffffff' : '#121212');
+
+      if (state.scannableSvg) {
+        const bgHex = state.cardColor.slice(1);
+        const fgHex = state.isLightCard ? '#000000' : '#ffffff';
+        state.scannableSvg = state.scannableSvg
+          .replace(/<rect([^>]*?)fill="#[0-9a-fA-F]{6}"/, `<rect$1fill="#${bgHex}"`)
+          .replace(/<path([^>]*?)fill="#[0-9a-fA-F]{6}"/g, `<path$1fill="${fgHex}"`)
+          .replace(/<circle([^>]*?)fill="#[0-9a-fA-F]{6}"/g, `<circle$1fill="${fgHex}"`);
+        els.scannableSlot.innerHTML = state.scannableSvg;
+      }
+    }
+
+    function applyPhotoTransform() {
+      state.zoom = Number(els.zoomInput.value);
+      state.panX = Number(els.panXInput.value);
+      state.panY = Number(els.panYInput.value);
+      els.zoomReadout.textContent = `${state.zoom.toFixed(2)}x`;
+      if (state.photoImg) {
+        state.photoImg.style.transform = `translate(${state.panX}%, ${state.panY}%) scale(${state.zoom})`;
+      }
+    }
+
+    const DPI = 300;
+    const printPageStyle = document.createElement('style');
+    document.head.appendChild(printPageStyle);
+
+    function toPixels(val, unit) {
+      if (unit === 'in') return Math.round(val * DPI);
+      if (unit === 'cm') return Math.round((val / 2.54) * DPI);
+      return Math.round(val);
+    }
+
+    function fromPixels(px, unit) {
+      if (unit === 'in') return Number((px / DPI).toFixed(2));
+      if (unit === 'cm') return Number(((px / DPI) * 2.54).toFixed(2));
+      return Math.round(px);
+    }
+
+    function applyDimensions() {
+      const unit = els.unitInput.value;
+      const rawW = Math.max(0.1, Number(els.widthInput.value) || 1);
+      const rawH = Math.max(0.1, Number(els.heightInput.value) || 1);
+      // Cap canvas dimensions to prevent browser OOM on accidental huge values.
+      const w = Math.min(4500, Math.max(300, toPixels(rawW, unit)));
+      const h = Math.min(4500, Math.max(300, toPixels(rawH, unit)));
+
+      state.width = w;
+      state.height = h;
+      els.card.style.aspectRatio = `${w} / ${h}`;
+      const isWideOrSquare = w / h >= 0.85;
+      const photoPct = isWideOrSquare
+        ? Math.min(100, Math.max(38, Math.round((h * 0.42 / w) * 100)))
+        : 100;
+      els.photoBox.style.width = `${photoPct}%`;
+      els.card.style.padding = isWideOrSquare ? '4.5% 6.5% 4%' : '5% 6.5% 4%';
+      els.sizeReadout.textContent = `${w} × ${h} px (${DPI} DPI)`;
+
+      if (unit === 'in' || unit === 'cm') {
+        printPageStyle.textContent = `@media print { @page { size: ${rawW}${unit} ${rawH}${unit}; margin: 0; } .card { width: ${rawW}${unit}; height: ${rawH}${unit}; max-width: none; } }`;
+      } else {
+        printPageStyle.textContent = '';
+      }
+    }
+
+    function updatePlayback() {
+      const pct = Number(els.progressInput.value);
+      const curSec = Math.round((pct / 100) * state.durationSec);
+      const curStr = formatTime(curSec);
+      const totStr = formatTime(state.durationSec);
+      els.progressFill.style.width = `${pct}%`;
+      els.timeCurrent.textContent = curStr;
+      els.timeTotal.textContent = totStr;
+      els.progressReadout.textContent = `${curStr} / ${totStr}`;
+    }
+
+    els.zoomInput.addEventListener('input', applyPhotoTransform);
+    els.panXInput.addEventListener('input', applyPhotoTransform);
+    els.panYInput.addEventListener('input', applyPhotoTransform);
+    els.dimensionInput.addEventListener('change', () => {
+      if (els.dimensionInput.value === 'custom') return;
+      const [w, h, unit] = els.dimensionInput.value.split(',');
+      els.widthInput.value = w;
+      els.heightInput.value = h;
+      els.unitInput.value = unit;
+      state.lastUnit = unit;
+      applyDimensions();
+    });
+    [els.widthInput, els.heightInput].forEach((inp) => {
+      inp.addEventListener('input', () => {
+        els.dimensionInput.value = 'custom';
+        applyDimensions();
+      });
+    });
+    els.unitInput.addEventListener('change', () => {
+      const newUnit = els.unitInput.value;
+      const oldUnit = state.lastUnit || 'in';
+      const wPx = toPixels(Number(els.widthInput.value) || 1, oldUnit);
+      const hPx = toPixels(Number(els.heightInput.value) || 1, oldUnit);
+      els.widthInput.value = fromPixels(wPx, newUnit);
+      els.heightInput.value = fromPixels(hPx, newUnit);
+      state.lastUnit = newUnit;
+      els.dimensionInput.value = 'custom';
+      applyDimensions();
+    });
+
+    els.cardColorInput.addEventListener('input', (e) => applyCardTheme(e.target.value));
+    els.cardColorHex.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(val)) applyCardTheme(val);
+    });
+
+    els.titleInput.addEventListener('input', () => {
+      els.cardTitle.textContent = els.titleInput.value || 'Untitled';
+    });
+    els.artistInput.addEventListener('input', () => {
+      els.cardArtist.textContent = els.artistInput.value || 'Spotify';
+    });
+    els.progressInput.addEventListener('input', updatePlayback);
+
+    els.playToggleBtn.addEventListener('click', () => {
+      state.isPaused = !state.isPaused;
+      els.pauseIcon.style.display = state.isPaused ? 'block' : 'none';
+      els.playIcon.style.display = state.isPaused ? 'none' : 'block';
+    });
+
+    els.photoBox.addEventListener('click', () => els.photoInput.click());
+
+    els.photoInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      els.photoLabel.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          state.photoImg = img;
+          els.photoBox.innerHTML = '';
+          els.photoBox.appendChild(img);
+          applyPhotoTransform();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function fetchSpotify() {
+      const url = els.spotifyUrl.value.trim();
+      if (!url) {
+        els.status.textContent = 'Paste a Spotify link first.';
+        els.status.className = 'status error';
+        return;
+      }
+      els.fetchBtn.disabled = true;
+      els.status.textContent = 'Fetching track info and Spotify code...';
+      els.status.className = 'status';
+
+      try {
+        const bg = state.cardColor.slice(1);
+        const fg = state.isLightCard ? 'black' : 'white';
+        const apiBase = location.protocol === 'file:' ? 'http://127.0.0.1:3000' : '';
+        const res = await fetch(`${apiBase}/api/spotify?url=${encodeURIComponent(url)}&bg=${bg}&fg=${fg}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+
+        els.titleInput.value = data.title;
+        els.artistInput.value = data.artist;
+        els.cardTitle.textContent = data.title;
+        els.cardArtist.textContent = data.artist;
+
+        if (data.durationMs > 0) {
+          state.durationSec = Math.round(data.durationMs / 1000);
+        }
+        updatePlayback();
+
+        state.scannableSvg = data.scannableSvg;
+        els.scannableSlot.innerHTML = data.scannableSvg;
+        els.status.textContent = `Loaded ${data.type}: ${data.title}`;
+      } catch (err) {
+        els.status.textContent = err.message;
+        els.status.className = 'status error';
+      } finally {
+        els.fetchBtn.disabled = false;
+      }
+    }
+
+    els.pasteBtn.addEventListener('click', async () => {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip) {
+          els.spotifyUrl.value = clip.trim();
+          fetchSpotify();
+        }
+      } catch {
+        els.status.textContent = 'Clipboard blocked — paste directly into the box (Ctrl+V).';
+        els.status.className = 'status error';
+        els.spotifyUrl.focus();
+      }
+    });
+
+    let fetchTimer = null;
+    els.spotifyUrl.addEventListener('paste', () => {
+      setTimeout(fetchSpotify, 0);
+    });
+    els.spotifyUrl.addEventListener('input', () => {
+      clearTimeout(fetchTimer);
+      const val = els.spotifyUrl.value.trim();
+      if (/open\.spotify\.com|spotify\.link|spotify\.app\.link|spotify:[a-z]+:/i.test(val)) {
+        fetchTimer = setTimeout(fetchSpotify, 350);
+      }
+    });
+    els.fetchBtn.addEventListener('click', fetchSpotify);
+    els.spotifyUrl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') fetchSpotify();
+    });
+
+    els.printBtn.addEventListener('click', () => window.print());
+
+    function drawTruncatedText(ctx, text, x, y, maxWidth) {
+      if (ctx.measureText(text).width <= maxWidth) {
+        ctx.fillText(text, x, y);
+        return;
+      }
+      let trimmed = text;
+      while (trimmed.length > 0 && ctx.measureText(trimmed + '...').width > maxWidth) {
+        trimmed = trimmed.slice(0, -1);
+      }
+      ctx.fillText(trimmed + '...', x, y);
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    async function exportPng() {
+      if (document.fonts?.ready) await document.fonts.ready;
+      const W = state.width;
+      const H = state.height;
+      const scale = W / 1080;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const fg = state.isLightCard ? '#121212' : '#ffffff';
+      const muted = state.isLightCard ? '#52525b' : '#b3b3b3';
+      const playerBg = state.isLightCard ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.05)';
+      const trackBg = state.isLightCard ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.22)';
+      const playFg = state.isLightCard ? '#ffffff' : '#121212';
+
+      // Card background
+      ctx.fillStyle = state.cardColor;
+      ctx.fillRect(0, 0, W, H);
+
+      // 1. Centered 1:1 Spotify cover art flush with player width on portrait cards
+      const px = Math.round(W * 0.065);
+      const pw = W - px * 2;
+      const isWideOrSquare = W / H >= 0.85;
+      const photoSize = isWideOrSquare
+        ? Math.round(Math.min(pw, H * 0.42))
+        : pw;
+      const photoX = (W - photoSize) / 2;
+      const photoY = Math.round(H * (isWideOrSquare ? 0.045 : 0.04));
+      const photoRadius = Math.round(22 * scale);
+      if (state.photoImg) {
+        const img = state.photoImg;
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const sx = (img.naturalWidth - side) / 2;
+        const sy = (img.naturalHeight - side) / 2;
+        ctx.save();
+        roundRect(ctx, photoX, photoY, photoSize, photoSize, photoRadius);
+        ctx.clip();
+        const drawSize = photoSize * state.zoom;
+        const dx = photoX + (photoSize - drawSize) / 2 + (state.panX / 100) * photoSize;
+        const dy = photoY + (photoSize - drawSize) / 2 + (state.panY / 100) * photoSize;
+        ctx.drawImage(img, sx, sy, side, side, dx, dy, drawSize, drawSize);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = 'rgba(128, 128, 128, 0.16)';
+        roundRect(ctx, photoX, photoY, photoSize, photoSize, photoRadius);
+        ctx.fill();
+      }
+
+      // 2 & 3. Player controls flush with cover art
+      const ph = Math.round(310 * scale);
+      const py = photoY + photoSize + Math.round(28 * scale);
+
+      const innerX = px;
+      const innerW = pw;
+
+      ctx.fillStyle = fg;
+      ctx.font = `700 ${Math.round(42 * scale)}px "Plus Jakarta Sans", "Avenir Next", -apple-system, BlinkMacSystemFont, sans-serif`;
+      drawTruncatedText(ctx, els.cardTitle.textContent, innerX, py + Math.round(46 * scale), innerW - Math.round(86 * scale));
+
+      ctx.fillStyle = muted;
+      ctx.font = `400 ${Math.round(32 * scale)}px "Plus Jakarta Sans", "Avenir Next", -apple-system, BlinkMacSystemFont, sans-serif`;
+      drawTruncatedText(ctx, els.cardArtist.textContent, innerX, py + Math.round(92 * scale), innerW - Math.round(86 * scale));
+
+      // Add (+) circle
+      const addCx = px + pw - Math.round(30 * scale);
+      const addCy = py + Math.round(54 * scale);
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 4.5 * scale;
+      ctx.beginPath();
+      ctx.arc(addCx, addCy, 28 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(addCx - 12 * scale, addCy);
+      ctx.lineTo(addCx + 12 * scale, addCy);
+      ctx.moveTo(addCx, addCy - 12 * scale);
+      ctx.lineTo(addCx, addCy + 12 * scale);
+      ctx.stroke();
+
+      // Progress bar
+      const barY = py + Math.round(148 * scale);
+      const pct = Number(els.progressInput.value) / 100;
+      ctx.fillStyle = trackBg;
+      roundRect(ctx, innerX, barY, innerW, 8 * scale, 4 * scale);
+      ctx.fill();
+
+      const fillW = Math.max(8 * scale, innerW * pct);
+      ctx.fillStyle = fg;
+      roundRect(ctx, innerX, barY, fillW, 8 * scale, 4 * scale);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(innerX + innerW * pct, barY + 4 * scale, 12 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Timestamps
+      ctx.fillStyle = muted;
+      ctx.font = `500 ${Math.round(26 * scale)}px "Plus Jakarta Sans", "Avenir Next", -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText(els.timeCurrent.textContent, innerX, barY + 42 * scale);
+      const totStr = els.timeTotal.textContent;
+      ctx.fillText(totStr, innerX + innerW - ctx.measureText(totStr).width, barY + 42 * scale);
+
+      // Transport icons (authentic Spotify 16x16 / 24x24 geometry)
+      const rowY = py + Math.round(256 * scale);
+      const cols = [innerX + 26 * scale, innerX + innerW * 0.27, innerX + innerW * 0.5, innerX + innerW * 0.73, innerX + innerW - 26 * scale];
+
+      function drawSvgPath(d, cx, cy, boxSize, targetSize, color) {
+        ctx.save();
+        ctx.translate(cx - targetSize / 2, cy - targetSize / 2);
+        ctx.scale(targetSize / boxSize, targetSize / boxSize);
+        ctx.fillStyle = color;
+        ctx.fill(new Path2D(d));
+        ctx.restore();
+      }
+
+      // Shuffle (green) + dot
+      const shufSize = 42 * scale;
+      drawSvgPath(
+        'M13.151.922a.75.75 0 1 0-1.06 1.06L13.109 3H11.16a3.75 3.75 0 0 0-2.873 1.34l-6.173 7.356A2.25 2.25 0 0 1 .39 12.5H0V14h.391a3.75 3.75 0 0 0 2.873-1.34l6.173-7.356a2.25 2.25 0 0 1 1.724-.804h1.947l-1.017 1.018a.75.75 0 0 0 1.06 1.06L15.98 3.75 13.15.922zM.391 3.5H0V2h.391c1.109 0 2.16.49 2.873 1.34L4.89 5.277l-.979 1.167-1.796-2.14A2.25 2.25 0 0 0 .39 3.5z',
+        cols[0], rowY, 16, shufSize, '#1db954'
+      );
+      drawSvgPath(
+        'm7.5 10.723.98-1.167.957 1.14a2.25 2.25 0 0 0 1.724.804h1.947l-1.017-1.018a.75.75 0 1 1 1.06-1.06l2.829 2.828-2.829 2.828a.75.75 0 1 1-1.06-1.06L13.109 13H11.16a3.75 3.75 0 0 1-2.873-1.34l-.787-.938z',
+        cols[0], rowY, 16, shufSize, '#1db954'
+      );
+      ctx.fillStyle = '#1db954';
+      ctx.beginPath();
+      ctx.arc(cols[0], rowY + 30 * scale, 4.5 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Previous
+      drawSvgPath(
+        'M3.3 1a.7.7 0 0 1 .7.7v5.15l9.95-5.744a.7.7 0 0 1 1.05.606v12.575a.7.7 0 0 1-1.05.607L4 9.149V14.3a.7.7 0 0 1-.7.7H1.7a.7.7 0 0 1-.7-.7V1.7a.7.7 0 0 1 .7-.7h1.6z',
+        cols[1], rowY, 16, 46 * scale, fg
+      );
+
+      // Play / Pause circle
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(cols[2], rowY, 58 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      if (state.isPaused) {
+        drawSvgPath(
+          'M2.7 1a.7.7 0 0 0-.7.7v12.6a.7.7 0 0 0 .7.7h2.6a.7.7 0 0 0 .7-.7V1.7a.7.7 0 0 0-.7-.7H2.7zm8 0a.7.7 0 0 0-.7.7v12.6a.7.7 0 0 0 .7.7h2.6a.7.7 0 0 0 .7-.7V1.7a.7.7 0 0 0-.7-.7h-2.6z',
+          cols[2], rowY, 16, 46 * scale, playFg
+        );
+      } else {
+        drawSvgPath(
+          'M3 1.713a.7.7 0 0 1 1.05-.607l10.89 6.288a.7.7 0 0 1 0 1.212L4.05 14.894A.7.7 0 0 1 3 14.288V1.713z',
+          cols[2] + 2 * scale, rowY, 16, 46 * scale, playFg
+        );
+      }
+
+      // Next
+      drawSvgPath(
+        'M12.7 1a.7.7 0 0 0-.7.7v5.15L2.05 1.107A.7.7 0 0 0 1 1.712v12.575a.7.7 0 0 0 1.05.607L12 9.149V14.3a.7.7 0 0 0 .7.7h1.6a.7.7 0 0 0 .7-.7V1.7a.7.7 0 0 0-.7-.7h-1.6z',
+        cols[3], rowY, 16, 46 * scale, fg
+      );
+
+      // Sleep timer
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 4 * scale;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cols[4], rowY + 3 * scale, 17 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cols[4] - 5 * scale, rowY - 21 * scale);
+      ctx.lineTo(cols[4] + 5 * scale, rowY - 21 * scale);
+      ctx.moveTo(cols[4], rowY + 3 * scale);
+      ctx.lineTo(cols[4] + 7 * scale, rowY - 4 * scale);
+      ctx.stroke();
+
+      // 4. Spotify Scannable SVG
+      if (state.scannableSvg) {
+        const svgBlob = new Blob([state.scannableSvg], { type: 'image/svg+xml;charset=utf-8' });
+        const svgUrl = URL.createObjectURL(svgBlob);
+        await new Promise((resolve) => {
+          const svgImg = new Image();
+          svgImg.onload = () => {
+            const sw = Math.round(780 * scale);
+            const sh = Math.round(195 * scale);
+            const sy = Math.min(H - sh - Math.round(28 * scale), py + ph + Math.round(32 * scale));
+            ctx.drawImage(svgImg, (W - sw) / 2, sy, sw, sh);
+            URL.revokeObjectURL(svgUrl);
+            resolve();
+          };
+          svgImg.onerror = () => {
+            URL.revokeObjectURL(svgUrl);
+            resolve();
+          };
+          svgImg.src = svgUrl;
+        });
+      }
+
+      const link = document.createElement('a');
+      link.download = `spotify-photo-card-${W}x${H}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    els.downloadBtn.addEventListener('click', exportPng);
+    applyDimensions();
+    updatePlayback();
+  </script>
+</body>
+</html>
