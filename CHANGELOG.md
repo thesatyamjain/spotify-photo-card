@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.4] - 2026-12-24
+### Changed
+- Styled Zoom, Horizontal, Vertical, and Playback Position sliders as tactile thumbwheels with ruler ticks, 40px touch height, and double-click/tap reset on Zoom and Pan.
+
 ## [0.3.3] - 2026-12-24
 ### Added
 - `localStorage` persistence (`spotifyPhotoCard:v1`) to remember the last Spotify link, track metadata, scannable code, card color, dimensions, playback position, photo adjustments, and uploaded photo across reloads.
