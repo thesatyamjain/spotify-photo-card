@@ -1,0 +1,58 @@
+# Changelog
+
+## [0.3.0] - 2026-12-24
+### Added
+- Cloudflare Workers deployment support (`wrangler.jsonc`, `src/worker.js`, and `test_worker.mjs`) serving `./public` static assets and `/api/spotify` for GitHub-to-Cloudflare auto-deployments.
+
+## [0.2.10] - 2026-12-24
+### Fixed
+- Removed inset box around `.player` so title, progress bar, and controls sit directly on the card background flush with the cover art edges.
+- Removed fixed bottom action bar on mobile so it never covers form controls; tapping the card photo box opens the image picker.
+
+## [0.2.9] - 2026-12-24
+### Fixed
+- Aligned 1:1 cover art flush (`100%` of inner card width) with the Spotify player controls on portrait cards in both preview and PNG export.
+
+## [0.2.8] - 2026-12-24
+### Changed
+- Updated music cover to Spotify's 1:1 rounded-corner (`8px`) proportions dynamically scaled across card dimensions in both live preview and PNG export.
+
+## [0.2.7] - 2026-12-24
+### Changed
+- Applied geometric Spotify-style typography (`Plus Jakarta Sans` 400/500/700 with `-0.025em` title tracking and `tabular-nums` timestamps) to the card preview and PNG export.
+
+## [0.2.6] - 2026-12-24
+### Fixed
+- Removed fixed-height sticky mobile preview that caused card contents to overlap form controls; card now flows cleanly at natural height on mobile.
+- Added `http://127.0.0.1:3000` API fallback and CORS header so opening `public/index.html` via `file://` also fetches Spotify details when `server.py` is running.
+
+## [0.2.5] - 2026-12-24
+### Fixed
+- Mobile-first UX: sticky compact top preview (`33svh` with Expand/Compact toggle) so live edits stay visible while scrolling controls, plus full-width URL input row and `minmax(0, 1fr)` overflow guards.
+
+## [0.2.4] - 2026-12-24
+### Changed
+- Refactored CSS to mobile-first layout with preview-first ordering, 44px touch targets, 16px inputs, safe-area sticky action bar, and desktop breakpoint at 860px.
+
+## [0.2.3] - 2026-12-24
+### Changed
+- Upgraded player transport controls to authentic Spotify icon geometry in both live preview and PNG export.
+
+## [0.2.2] - 2026-12-24
+### Added
+- Support for `spotify.link` / `spotify.app.link` short links, share text containing a Spotify URL, and debounced auto-fetch while typing or pasting a link.
+
+## [0.2.1] - 2026-12-24
+### Added
+- Custom Width, Height, and Unit (`in`, `cm`, `px`) inputs with 300 DPI conversion, live print `@page` sizing, and `10×15 cm` / `13×18 cm` presets.
+
+## [0.2.0] - 2026-12-24
+### Added
+- Card dimension presets (`1080x1520`, 4x6, 5x7, 8x10, 1:1 square) for preview and PNG export.
+- One-click Paste button and auto-fetch on link paste.
+- Card background color picker with automatic contrast adaptation for text, controls, and scannable code.
+- Image zoom and horizontal/vertical pan adjustments synced to PNG export.
+
+## [0.1.0] - 2026-12-24
+### Added
+- Initial Spotify Photo Card generator with local Spotify metadata + scannable SVG proxy, live card preview, print layout, and high-res PNG export.
