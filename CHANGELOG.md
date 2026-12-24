@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.5] - 2026-12-24
+### Changed
+- Doubled PNG export resolution (up to 2x supersampling, capped at 4500px) and enabled `imageSmoothingQuality = 'high'` for sharper print output.
+
 ## [0.3.4] - 2026-12-24
 ### Changed
 - Styled Zoom, Horizontal, Vertical, and Playback Position sliders as tactile thumbwheels with ruler ticks, 40px touch height, and double-click/tap reset on Zoom and Pan.
