@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.3] - 2026-12-24
+### Added
+- `localStorage` persistence (`spotifyPhotoCard:v1`) to remember the last Spotify link, track metadata, scannable code, card color, dimensions, playback position, photo adjustments, and uploaded photo across reloads.
+
 ## [0.3.2] - 2026-12-24
 ### Fixed
 - Fixed PNG export vertical spacing and stripped the scannable SVG's opaque background `<rect>` so it no longer clips the bottom of the Play/Pause circle.
