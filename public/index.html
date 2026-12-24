@@ -563,17 +563,6 @@
         <div id="sizeReadout" class="mini-label" style="margin-top:6px;margin-bottom:0">1080 × 1521 px (300 DPI)</div>
       </div>
 
-      <div class="grid-2">
-        <div>
-          <label for="titleInput">Track Title</label>
-          <input id="titleInput" type="text" value="Phir Kabhi (From &quot;M.S.Dhoni..." />
-        </div>
-        <div>
-          <label for="artistInput">Artist</label>
-          <input id="artistInput" type="text" value="Arijit Singh" />
-        </div>
-      </div>
-
       <div>
         <label for="progressInput">Playback Position (<span id="progressReadout">1:14 / 4:47</span>)</label>
         <input id="progressInput" type="range" min="0" max="100" value="26" />
@@ -685,8 +674,6 @@
       sizeReadout: document.getElementById('sizeReadout'),
       cardColorInput: document.getElementById('cardColorInput'),
       cardColorHex: document.getElementById('cardColorHex'),
-      titleInput: document.getElementById('titleInput'),
-      artistInput: document.getElementById('artistInput'),
       progressInput: document.getElementById('progressInput'),
       progressReadout: document.getElementById('progressReadout'),
       cardTitle: document.getElementById('cardTitle'),
@@ -722,8 +709,8 @@
     function saveState() {
       const payload = {
         spotifyUrl: els.spotifyUrl.value,
-        title: els.titleInput.value,
-        artist: els.artistInput.value,
+        title: els.cardTitle.textContent,
+        artist: els.cardArtist.textContent,
         durationSec: state.durationSec,
         scannableSvg: state.scannableSvg,
         isPaused: state.isPaused,
@@ -760,11 +747,9 @@
 
       if (typeof saved.spotifyUrl === 'string') els.spotifyUrl.value = saved.spotifyUrl;
       if (typeof saved.title === 'string') {
-        els.titleInput.value = saved.title;
         els.cardTitle.textContent = saved.title || 'Untitled';
       }
       if (typeof saved.artist === 'string') {
-        els.artistInput.value = saved.artist;
         els.cardArtist.textContent = saved.artist || 'Spotify';
       }
       if (Number(saved.durationSec) > 0) state.durationSec = Number(saved.durationSec);
@@ -959,14 +944,6 @@
       if (/^#[0-9a-fA-F]{6}$/.test(val)) { applyCardTheme(val); saveState(); }
     });
 
-    els.titleInput.addEventListener('input', () => {
-      els.cardTitle.textContent = els.titleInput.value || 'Untitled';
-      saveState();
-    });
-    els.artistInput.addEventListener('input', () => {
-      els.cardArtist.textContent = els.artistInput.value || 'Spotify';
-      saveState();
-    });
     els.progressInput.addEventListener('input', () => { updatePlayback(); saveState(); });
 
     els.playToggleBtn.addEventListener('click', () => {
@@ -1054,8 +1031,6 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Request failed');
 
-        els.titleInput.value = data.title;
-        els.artistInput.value = data.artist;
         els.cardTitle.textContent = data.title;
         els.cardArtist.textContent = data.artist;
 
