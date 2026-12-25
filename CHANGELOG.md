@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.10] - 2026-12-25
+### Changed
+- Replaced the `Paste` text button with a `44×44px` clipboard icon button.
+
 ## [0.3.9] - 2026-12-25
 ### Removed
 - Removed the redundant `Fetch` button since pasting, clicking `Paste`, typing a Spotify link, or pressing `Enter` already auto-fetches.
