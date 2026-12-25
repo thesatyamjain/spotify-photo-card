@@ -90,8 +90,8 @@
       margin-bottom: 6px;
     }
 
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .row input[type="url"] { grid-column: 1 / -1; min-width: 0; }
+    .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .row input[type="url"] { min-width: 0; }
     .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 
@@ -531,7 +531,6 @@
         <div class="row">
           <input id="spotifyUrl" type="url" placeholder="Paste https://open.spotify.com/track/..." autocomplete="off" />
           <button id="pasteBtn" class="btn-secondary" type="button">Paste</button>
-          <button id="fetchBtn" class="btn-primary" type="button">Fetch</button>
         </div>
         <div id="status" class="status" role="status" aria-live="polite"></div>
       </div>
@@ -683,7 +682,6 @@
       panYInput: document.getElementById('panYInput'),
       spotifyUrl: document.getElementById('spotifyUrl'),
       pasteBtn: document.getElementById('pasteBtn'),
-      fetchBtn: document.getElementById('fetchBtn'),
       status: document.getElementById('status'),
       dimensionInput: document.getElementById('dimensionInput'),
       widthInput: document.getElementById('widthInput'),
@@ -1061,7 +1059,6 @@
         els.status.className = 'status error';
         return;
       }
-      els.fetchBtn.disabled = true;
       els.status.textContent = 'Fetching track info and Spotify code...';
       els.status.className = 'status';
 
@@ -1088,8 +1085,6 @@
       } catch (err) {
         els.status.textContent = err.message;
         els.status.className = 'status error';
-      } finally {
-        els.fetchBtn.disabled = false;
       }
     }
 
@@ -1118,7 +1113,6 @@
         fetchTimer = setTimeout(fetchSpotify, 350);
       }
     });
-    els.fetchBtn.addEventListener('click', fetchSpotify);
     els.spotifyUrl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') fetchSpotify();
     });
