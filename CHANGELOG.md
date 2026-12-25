@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.11] - 2026-12-25
+### Fixed
+- Reset duration to `0:00 / --:--` when fetching an album or playlist (`durationMs === 0`) instead of keeping the previous track's duration.
+
 ## [0.3.10] - 2026-12-25
 ### Changed
 - Replaced the `Paste` text button with a `44×44px` clipboard icon button.
