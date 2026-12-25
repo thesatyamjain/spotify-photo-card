@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.7] - 2026-12-25
+### Changed
+- Unified responsive card sizing across CSS preview and PNG export with a continuous `computeCardLayout(w, h)` solver and `cqi` container-query typography/icon scaling.
+
 ## [0.3.6] - 2026-12-24
 ### Removed
 - Removed redundant Track Title and Artist input fields from the adjustment panel since both are auto-fetched from the Spotify link.
