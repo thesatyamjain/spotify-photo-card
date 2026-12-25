@@ -188,11 +188,11 @@
       border-radius: 8px;
       border: 1px solid var(--border);
       background:
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 9px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 9px),
         linear-gradient(90deg, #0a0a0c 0%, #17171b 50%, #0a0a0c 100%);
-      background-size: 100% 14px, 100% 100%;
-      background-position: center center, 0 0;
-      background-repeat: no-repeat;
+      background-size: auto 14px, 100% 100%;
+      background-position: var(--wheel-pos, 0px) center, 0 0;
+      background-repeat: repeat-x, no-repeat;
       cursor: ew-resize;
       accent-color: var(--accent);
     }
@@ -849,11 +849,19 @@
       }
     }
 
+    function syncWheel(el) {
+      const min = Number(el.min) || 0;
+      const max = Number(el.max) || 100;
+      const pct = (Number(el.value) - min) / (max - min || 1);
+      el.style.setProperty('--wheel-pos', `${Math.round(pct * 126)}px`);
+    }
+
     function applyPhotoTransform() {
       state.zoom = Number(els.zoomInput.value);
       state.panX = Number(els.panXInput.value);
       state.panY = Number(els.panYInput.value);
       els.zoomReadout.textContent = `${state.zoom.toFixed(2)}x`;
+      [els.zoomInput, els.panXInput, els.panYInput].forEach(syncWheel);
       if (state.photoImg) {
         state.photoImg.style.transform = `translate(${state.panX}%, ${state.panY}%) scale(${state.zoom})`;
       }
@@ -917,6 +925,7 @@
     }
 
     function updatePlayback() {
+      syncWheel(els.progressInput);
       const pct = Number(els.progressInput.value);
       const curSec = Math.round((pct / 100) * state.durationSec);
       const curStr = formatTime(curSec);
@@ -1333,6 +1342,7 @@
     els.downloadBtn.addEventListener('click', exportPng);
     restoreState();
     applyDimensions();
+    applyPhotoTransform();
     updatePlayback();
   </script>
 </body>
