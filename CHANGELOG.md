@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.8] - 2026-12-25
+### Added
+- Scrolling ruler tick animation (`--wheel-pos` via `syncWheel`) so the thumbwheel ticks visibly move as you drag Zoom, Horizontal, Vertical, and Playback Position.
+
 ## [0.3.7] - 2026-12-25
 ### Changed
 - Unified responsive card sizing across CSS preview and PNG export with a continuous `computeCardLayout(w, h)` solver and `cqi` container-query typography/icon scaling.
