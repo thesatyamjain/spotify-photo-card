@@ -228,12 +228,13 @@
 
     /* Printable Spotify Photo Card */
     .card {
-      width: 100%;
-      max-width: 330px;
+      width: min(100%, calc(72svh * var(--card-ratio, 0.71)), 350px);
       aspect-ratio: 1080 / 1520;
+      container-type: inline-size;
+      --ui-s: 1;
       background: var(--card-bg);
       border-radius: 12px;
-      padding: 8% 6.5% 5.5%;
+      padding: 4% 6.5% 3.5%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -241,6 +242,7 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
       font-family: var(--card-font);
       user-select: none;
+      overflow: hidden;
     }
 
     .photo-box {
@@ -279,23 +281,23 @@
 
     .player {
       width: 100%;
-      padding: 8px 0 4px;
+      padding: calc(2cqi * var(--ui-s)) 0 calc(1cqi * var(--ui-s));
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: calc(3cqi * var(--ui-s));
     }
 
     .track-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: calc(3cqi * var(--ui-s));
     }
 
     .track-meta { min-width: 0; flex: 1; }
 
     .track-title {
-      font-size: 16px;
+      font-size: calc(4.3cqi * var(--ui-s));
       font-weight: 700;
       letter-spacing: -0.025em;
       color: var(--card-fg);
@@ -306,32 +308,37 @@
     }
 
     .track-artist {
-      font-size: 13px;
+      font-size: calc(3.3cqi * var(--ui-s));
       font-weight: 400;
       letter-spacing: -0.005em;
       color: var(--card-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 3px;
+      margin-top: calc(0.7cqi * var(--ui-s));
     }
 
     .add-circle {
-      width: 24px;
-      height: 24px;
+      width: calc(6.2cqi * var(--ui-s));
+      height: calc(6.2cqi * var(--ui-s));
       border-radius: 50%;
-      border: 1.8px solid var(--card-fg);
+      border: max(1.4px, calc(0.45cqi * var(--ui-s))) solid var(--card-fg);
       display: grid;
       place-items: center;
       flex-shrink: 0;
       color: var(--card-fg);
     }
 
-    .progress-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .add-circle svg {
+      width: 52%;
+      height: 52%;
+    }
+
+    .progress-wrap { display: flex; flex-direction: column; gap: calc(1.5cqi * var(--ui-s)); }
 
     .progress-track {
       position: relative;
-      height: 3px;
+      height: max(2px, calc(0.75cqi * var(--ui-s)));
       background: var(--track-bg);
       border-radius: 999px;
     }
@@ -346,11 +353,11 @@
 
     .progress-dot {
       position: absolute;
-      right: -5px;
+      right: calc(-1.2cqi * var(--ui-s));
       top: 50%;
       transform: translateY(-50%);
-      width: 10px;
-      height: 10px;
+      width: calc(2.4cqi * var(--ui-s));
+      height: calc(2.4cqi * var(--ui-s));
       border-radius: 50%;
       background: var(--card-fg);
     }
@@ -358,7 +365,7 @@
     .times {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: calc(2.8cqi * var(--ui-s));
       color: var(--card-muted);
       font-variant-numeric: tabular-nums;
     }
@@ -367,32 +374,38 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 2px 4px 0;
+      padding: calc(0.5cqi * var(--ui-s)) 0 0;
       color: var(--card-fg);
     }
 
     .icon-btn {
       background: none;
       border: 0;
-      padding: 4px;
+      min-height: 0;
+      padding: calc(1cqi * var(--ui-s));
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: calc(0.7cqi * var(--ui-s));
       cursor: pointer;
       color: inherit;
     }
 
+    .icon-btn svg {
+      width: calc(5cqi * var(--ui-s));
+      height: calc(5cqi * var(--ui-s));
+    }
+
     .shuffle-dot {
-      width: 4px;
-      height: 4px;
+      width: calc(1cqi * var(--ui-s));
+      height: calc(1cqi * var(--ui-s));
       border-radius: 50%;
       background: var(--accent);
     }
 
     .play-circle {
-      width: 54px;
-      height: 54px;
+      width: calc(13cqi * var(--ui-s));
+      height: calc(13cqi * var(--ui-s));
       border-radius: 50%;
       background: var(--card-fg);
       color: var(--play-fg);
@@ -401,9 +414,14 @@
       padding: 0;
     }
 
+    .play-circle svg {
+      width: 44%;
+      height: 44%;
+    }
+
     .scannable-slot {
-      width: 84%;
-      min-height: 54px;
+      width: calc(84% * var(--ui-s));
+      min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -437,7 +455,7 @@
       .row { display: flex; }
       .row input[type="url"] { flex: 1; }
       .grid-2 { grid-template-columns: 1fr 1fr; }
-      .card { max-width: 390px; }
+      .card { width: min(100%, calc(82vh * var(--card-ratio, 0.71)), 390px); }
       .actions {
         position: static;
         padding: 4px 0 0;
@@ -857,6 +875,23 @@
       return Math.round(px);
     }
 
+    function computeCardLayout(W, H) {
+      const baseScale = W / 1080;
+      // Smoothly scale UI down when card aspect ratio is shorter than standard portrait (1:1.40).
+      const uiScale = Math.max(0.45, Math.min(1, (H / W) / 1.4));
+      const s = baseScale * uiScale;
+      const px = Math.round(W * 0.065);
+      const pw = W - px * 2;
+      const topPad = Math.round(H * 0.035);
+      const bottomPad = Math.round(H * 0.025);
+      const playerH = Math.round(285 * s);
+      const scannableH = Math.round(Math.min(176 * s, pw * 0.24));
+      const gaps = Math.round(36 * s);
+      const maxPhotoH = Math.max(Math.round(80 * s), H - topPad - bottomPad - playerH - scannableH - gaps);
+      const photoSize = Math.min(pw, maxPhotoH);
+      return { px, pw, s, uiScale, topPad, photoSize, scannableH };
+    }
+
     function applyDimensions() {
       const unit = els.unitInput.value;
       const rawW = Math.max(0.1, Number(els.widthInput.value) || 1);
@@ -867,13 +902,11 @@
 
       state.width = w;
       state.height = h;
+      const layout = computeCardLayout(w, h);
       els.card.style.aspectRatio = `${w} / ${h}`;
-      const isWideOrSquare = w / h >= 0.85;
-      const photoPct = isWideOrSquare
-        ? Math.min(100, Math.max(38, Math.round((h * 0.42 / w) * 100)))
-        : 100;
-      els.photoBox.style.width = `${photoPct}%`;
-      els.card.style.padding = isWideOrSquare ? '4.5% 6.5% 4%' : '5% 6.5% 4%';
+      els.card.style.setProperty('--card-ratio', (w / h).toFixed(4));
+      els.card.style.setProperty('--ui-s', layout.uiScale.toFixed(3));
+      els.photoBox.style.width = `${((layout.photoSize / layout.pw) * 100).toFixed(2)}%`;
       els.sizeReadout.textContent = `${w} × ${h} px (${DPI} DPI)`;
 
       if (unit === 'in' || unit === 'cm') {
@@ -1106,7 +1139,7 @@
       const mult = Math.max(1, Math.min(2, 4500 / Math.max(state.width, state.height)));
       const W = Math.round(state.width * mult);
       const H = Math.round(state.height * mult);
-      const scale = W / 1080;
+      const { px, pw, s: scale, topPad: photoY, photoSize, scannableH } = computeCardLayout(W, H);
       const canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
@@ -1116,7 +1149,6 @@
 
       const fg = state.isLightCard ? '#121212' : '#ffffff';
       const muted = state.isLightCard ? '#52525b' : '#b3b3b3';
-      const playerBg = state.isLightCard ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.05)';
       const trackBg = state.isLightCard ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.22)';
       const playFg = state.isLightCard ? '#ffffff' : '#121212';
 
@@ -1124,15 +1156,8 @@
       ctx.fillStyle = state.cardColor;
       ctx.fillRect(0, 0, W, H);
 
-      // 1. Centered 1:1 Spotify cover art flush with player width on portrait cards
-      const px = Math.round(W * 0.065);
-      const pw = W - px * 2;
-      const isWideOrSquare = W / H >= 0.85;
-      const photoSize = isWideOrSquare
-        ? Math.round(Math.min(pw, H * 0.42))
-        : pw;
+      // 1. Centered 1:1 Spotify cover art sized by shared layout solver
       const photoX = (W - photoSize) / 2;
-      const photoY = Math.round(H * (isWideOrSquare ? 0.045 : 0.035));
       const photoRadius = Math.round(22 * scale);
       if (state.photoImg) {
         const img = state.photoImg;
@@ -1285,7 +1310,7 @@
           const svgImg = new Image();
           svgImg.onload = () => {
             const sy = py + Math.round(304 * scale);
-            const sh = Math.max(80, Math.min(Math.round(176 * scale), H - sy - Math.round(20 * scale)));
+            const sh = Math.max(40, Math.min(scannableH, H - sy - Math.round(16 * scale)));
             const sw = Math.min(pw, sh * 4);
             ctx.drawImage(svgImg, (W - sw) / 2, sy, sw, sh);
             URL.revokeObjectURL(svgUrl);
