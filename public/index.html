@@ -938,8 +938,8 @@
       syncWheel(els.progressInput);
       const pct = Number(els.progressInput.value);
       const curSec = Math.round((pct / 100) * state.durationSec);
-      const curStr = formatTime(curSec);
-      const totStr = formatTime(state.durationSec);
+      const curStr = state.durationSec > 0 ? formatTime(curSec) : '0:00';
+      const totStr = state.durationSec > 0 ? formatTime(state.durationSec) : '--:--';
       els.progressFill.style.width = `${pct}%`;
       els.timeCurrent.textContent = curStr;
       els.timeTotal.textContent = totStr;
@@ -1085,9 +1085,7 @@
         els.cardTitle.textContent = data.title;
         els.cardArtist.textContent = data.artist;
 
-        if (data.durationMs > 0) {
-          state.durationSec = Math.round(data.durationMs / 1000);
-        }
+        state.durationSec = data.durationMs > 0 ? Math.round(data.durationMs / 1000) : 0;
         updatePlayback();
 
         state.scannableSvg = data.scannableSvg;
