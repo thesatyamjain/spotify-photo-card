@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.9] - 2026-12-25
+### Removed
+- Removed the redundant `Fetch` button since pasting, clicking `Paste`, typing a Spotify link, or pressing `Enter` already auto-fetches.
+
 ## [0.3.8] - 2026-12-25
 ### Added
 - Scrolling ruler tick animation (`--wheel-pos` via `syncWheel`) so the thumbwheel ticks visibly move as you drag Zoom, Horizontal, Vertical, and Playback Position.
